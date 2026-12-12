@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Balan Farm Convention Centre | Wedding and Event Venue in JP Nagar, Bengaluru</title>
+<meta name="description" content="A garden convention centre in JP Nagar, Bengaluru. Twin open halls, a water stage, lawns and an 8-room cottage for weddings, receptions and events of up to 1,200 guests.">
+<meta name="theme-color" content="#2a0710">
+<meta property="og:title" content="Balan Farm Convention Centre, Bengaluru">
+<meta property="og:description" content="Weddings, receptions and celebrations for up to 1,200 guests, in a garden estate in JP Nagar.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.pexels.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=2">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"EventVenue","name":"Balan Farm Convention Centre","address":{"@type":"PostalAddress","streetAddress":"99/4, Nataraja Layout, 5th Main, Kothnur Main Road, JP Nagar 7th Phase","addressLocality":"Bengaluru","postalCode":"560078","addressCountry":"IN"},"maximumAttendeeCapacity":1200}</script>
+</head>
+<body class="is-loading">
+
+<!-- ============ OPENING: 3D GATEWAY ============ -->
+<div class="intro" id="intro" aria-hidden="true">
+  <canvas class="intro__cv" id="introCv"></canvas>
+  <div class="intro__txt">
+    <p class="intro__k">Welcome to</p>
+    <p class="intro__name">Balan Farm</p>
+    <p class="intro__sub">Convention Centre &middot; Bengaluru</p>
+  </div>
+  <button class="intro__skip" id="introSkip" type="button">Skip</button>
+</div>
+
+<!-- ============ PAGE VEIL (menu travel) ============ -->
+<div class="veil" id="veil" aria-hidden="true"><span></span><span></span></div>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <a class="brand" href="#top" data-go="#top" aria-label="Balan Farm, home">
+    <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3c7 7 9 15 0 34C11 18 13 10 20 3Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M20 9v26M20 17l-5-4M20 23l6-5M20 29l-5-3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <span class="brand__txt"><b>Balan Farm</b><i>Convention Centre</i></span>
+  </a>
+  <nav class="nav__links" aria-label="Sections">
+    <a href="#estate" data-go="#estate">The estate</a>
+    <a href="#walk" data-go="#walk">Walk through</a>
+    <a href="#spaces" data-go="#spaces">Spaces</a>
+    <a href="#celebrate" data-go="#celebrate">Celebrations</a>
+    <a href="#gallery" data-go="#gallery">Gallery</a>
+    <a href="#visit" data-go="#visit">Visit</a>
+  </nav>
+  <a class="btn btn--gold nav__cta" href="#visit" data-go="#visit">Check your date</a>
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+<div class="drawer" id="drawer" hidden>
+  <a href="#estate" data-go="#estate">The estate</a>
+  <a href="#walk" data-go="#walk">Walk through</a>
+  <a href="#spaces" data-go="#spaces">Spaces</a>
+  <a href="#celebrate" data-go="#celebrate">Celebrations</a>
+  <a href="#gallery" data-go="#gallery">Gallery</a>
+  <a href="#visit" data-go="#visit">Visit</a>
+  <a class="btn btn--gold" href="#visit" data-go="#visit">Check your date</a>
+</div>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="hero__slides" aria-hidden="true">
+    <div class="hero__slide is-on" data-hd="hd-water-mandap"></div>
+    <div class="hero__slide" data-hd="hd-garden-dining"></div>
+    <div class="hero__slide" data-hd="hd-mandap-night"></div>
+    <div class="hero__slide" data-hd="hd-couple-night"></div>
+  </div>
+  <div class="hero__shade"></div>
+  <div class="hero__in">
+    <p class="eyebrow eyebrow--light"><span class="line"></span>JP Nagar 7th Phase, Bengaluru</p>
+    <h1 class="hero__h"><span class="mask"><span>Where Bengaluru</span></span><span class="mask"><span>says <em>forever.</em></span></span></h1>
+    <p class="hero__p">A garden convention centre with twin open halls, a stage on the water and lawns lit by a thousand lights. For weddings and gatherings of up to 1,200 guests.</p>
+    <div class="hero__cta">
+      <a class="btn btn--gold" href="#visit" data-go="#visit">Check your date</a>
+      <a class="btn btn--line btn--light" href="#walk" data-go="#walk">Walk the estate in 3D</a>
+    </div>
+  </div>
+  <div class="hero__foot">
+    <div class="hero__count"><b id="slideNo">01</b><span>/ 04</span></div>
+    <div class="hero__bar"><i id="slideBar"></i></div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="band" aria-hidden="true"><div class="band__row">
+  <span>Weddings</span><i></i><span>Receptions</span><i></i><span>Mehendi and Haldi</span><i></i><span>Engagements</span><i></i><span>Corporate evenings</span><i></i><span>Product launches</span><i></i><span>Music recitals</span><i></i>
+  <span>Weddings</span><i></i><span>Receptions</span><i></i><span>Mehendi and Haldi</span><i></i><span>Engagements</span><i></i><span>Corporate evenings</span><i></i><span>Product launches</span><i></i><span>Music recitals</span><i></i>
+</div></div>
+
+<!-- ============ ESTATE ============ -->
+<section class="estate sec" id="estate">
+  <div class="wrap estate__grid">
+    <div class="estate__copy">
+      <p class="eyebrow"><span class="line"></span>The estate</p>
+      <h2 class="h2 split">A farm in the city, <em>dressed for the occasion.</em></h2>
+      <p class="lead reveal">Tucked behind Kothnur Main Road, Balan Farm is an open-air convention centre set among old trees, fountains and garden paths. Two open halls face each other across a stage landscaped with water, so every guest, from grandparents to the youngest cousin, sees every moment.</p>
+      <a class="link reveal" href="#walk" data-go="#walk">Take the 3D walk through <span>&rarr;</span></a>
+    </div>
+
+    <div class="deck reveal" id="deck" tabindex="0" aria-roledescription="carousel" aria-label="Photos of the estate. Use the arrow keys to browse.">
+      <div class="deck__stage">
+        <figure class="deck__card" data-cap="The open halls by day"><img data-img="wm-hall-day" alt="Open hall at Balan Farm in daylight with round tables"></figure>
+        <figure class="deck__card" data-cap="Fountains in the water garden"><img data-img="wm-fountain" alt="Fountain in the water garden at Balan Farm"></figure>
+        <figure class="deck__card" data-cap="Drapes under the tiled roof"><img data-img="wm-hall-drapes" alt="Open hall with draped ceiling"></figure>
+        <figure class="deck__card" data-cap="The entrance, dressed for a wedding"><img data-img="wm-arch" alt="Decorated entrance arch on the garden path"></figure>
+        <figure class="deck__card" data-cap="Dinner under warm lights"><img data-img="wm-dining-gold" alt="Open hall set for dinner under warm lights"></figure>
+      </div>
+      <div class="deck__bar">
+        <p class="deck__cap"><b id="deckNo">01</b><span id="deckCap">The open halls by day</span></p>
+        <div class="deck__nav">
+          <button class="arr" id="deckPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="arr" id="deckNext" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <p class="deck__hint">Drag, swipe or use the arrow keys</p>
+    </div>
+  </div>
+
+  <div class="wrap stats" id="stats">
+    <div class="stat"><b class="num" data-to="1200">0</b><span>Guests standing, 1,000 seated</span><i class="stat__bar"></i></div>
+    <div class="stat"><b class="num" data-to="2">0</b><span>Open halls facing a water stage</span><i class="stat__bar"></i></div>
+    <div class="stat"><b class="num" data-to="120">0</b><span>Cars parked on site, plus 100 two-wheelers</span><i class="stat__bar"></i></div>
+    <div class="stat"><b class="num" data-to="8">0</b><span>Room cottage that sleeps 50 guests</span><i class="stat__bar"></i></div>
+  </div>
+</section>
+
+<!-- ============ 3D WALK THROUGH ============ -->
+<section class="walk" id="walk">
+  <div class="walk__pin">
+    <canvas class="walk__cv" id="estate3d" aria-label="Illustrative 3D model of the Balan Farm estate"></canvas>
+    <div class="walk__sky"></div>
+    <div class="walk__head">
+      <p class="eyebrow eyebrow--light"><span class="line"></span>Walk through, in 3D</p>
+      <p class="walk__hint">Scroll to move through the estate, from morning to the evening lights. <b>Hover on a glowing marker</b> to see what is there.</p>
+    </div>
+    <div class="walk__time"><span id="walkTime">10:00 am</span><i></i></div>
+    <div class="spots" id="spots">
+      <button class="spot" data-i="0" data-from="0" data-to=".2"><i></i><span>The flower arch</span></button>
+      <button class="spot" data-i="1" data-from=".2" data-to=".42"><i></i><span>The twin halls</span></button>
+      <button class="spot" data-i="2" data-from=".42" data-to=".62"><i></i><span>Centre stage</span></button>
+      <button class="spot" data-i="3" data-from=".62" data-to=".8"><i></i><span>The lawn at dusk</span></button>
+      <button class="spot" data-i="4" data-from=".8" data-to="1.01"><i></i><span>The cottage</span></button>
+    </div>
+    <article class="info" id="info" aria-live="polite">
+      <button class="info__x" id="infoX" aria-label="Close">&times;</button>
+      <figure class="info__img"><img id="infoImg" alt=""></figure>
+      <div class="info__txt">
+        <p class="info__n" id="infoN"></p>
+        <h3 class="info__h" id="infoH"></h3>
+        <p class="info__p" id="infoP"></p>
+      </div>
+    </article>
+    <p class="walk__note">Illustrative model, not to scale</p>
+    <div class="walk__prog"><i id="walkBar"></i></div>
+    <div class="walk__fallback" id="walkFallback" hidden><figure><img data-img="wm-dining-gold" alt="Open hall at Balan Farm set for dinner"></figure></div>
+  </div>
+</section>
+
+<!-- ============ SPACES (pinned story) ============ -->
+<section class="spaces" id="spaces">
+  <div class="spaces__pin">
+    <div class="wrap spaces__grid">
+      <div class="spaces__side">
+        <p class="eyebrow"><span class="line"></span>Spaces</p>
+        <h2 class="h2 h2--sm">Every corner, <em>ready to host.</em></h2>
+        <ol class="spaces__list" id="spList">
+          <li class="is-on"><span>01</span>The twin open halls</li>
+          <li><span>02</span>The water garden</li>
+          <li><span>03</span>The lawns at night</li>
+          <li><span>04</span>The cottage</li>
+        </ol>
+        <div class="spaces__prog"><i id="spBar"></i></div>
+      </div>
+      <div class="spaces__view">
+        <article class="panel is-on" data-k="0">
+          <div class="mos mos--3">
+            <figure class="m m1"><img data-img="wm-hall-day" alt="Open hall at Balan Farm by day"></figure>
+            <figure class="m m2"><img data-img="wm-hall-drapes" alt="Open hall with draped ceiling"></figure>
+            <figure class="m m3"><img data-img="wm-dining-round" alt="Round tables set inside the open hall"></figure>
+          </div>
+          <div class="panel__txt">
+            <h3 class="h3">The twin open halls</h3>
+            <p>Two large pavilions under tiled roofs, open to the garden on all sides. Seat 1,000 for a wedding, or set one hall for the ceremony and the other for dinner.</p>
+            <ul class="facts"><li><b data-n="1000">0</b>seated</li><li><b data-n="1200">0</b>standing</li><li><b>Open</b>on all sides</li></ul>
+          </div>
+        </article>
+        <article class="panel" data-k="1">
+          <div class="mos mos--2">
+            <figure class="m m1"><img data-img="wm-fountain" alt="Fountain in the water garden"></figure>
+            <figure class="m m2"><img data-img="ww-rose-pool" alt="Pool filled with rose petals and floating candles"></figure>
+          </div>
+          <div class="panel__txt">
+            <h3 class="h3">The water garden and stage</h3>
+            <p>The centre stage is landscaped with water and fountains. Dress the pool with petals and floating lamps for the varmala, the pheras or a first dance.</p>
+            <ul class="facts"><li><b>Centre</b>of the estate</li><li><b>Fountains</b>and water</li><li><b>Clear</b>view from both halls</li></ul>
+          </div>
+        </article>
+        <article class="panel" data-k="2">
+          <div class="mos mos--2">
+            <figure class="m m1"><img data-img="ww-tree-lights" alt="Trees lit with fairy lights at night"></figure>
+            <figure class="m m2"><img data-img="wm-night-lights" alt="Hanging lights in the garden at night"></figure>
+          </div>
+          <div class="panel__txt">
+            <h3 class="h3">The lawns and gardens</h3>
+            <p>Shaded by old trees and lined with paths. By day they hold the mehendi and the haldi. By night the trees are wrapped in light for a sangeet under the stars.</p>
+            <ul class="facts"><li><b>Day</b>and night events</li><li><b>Old</b>shade trees</li><li><b>Photo</b>spots throughout</li></ul>
+          </div>
+        </article>
+        <article class="panel" data-k="3">
+          <div class="plan">
+            <svg viewBox="0 0 520 300" class="plan__svg" aria-label="Layout of the 8-room cottage">
+              <rect x="10" y="10" width="500" height="280" class="plan__wall"/>
+              <rect x="10" y="130" width="500" height="40" class="plan__hall"/>
+              <text x="260" y="155" class="plan__lbl">Corridor</text>
+              <g class="plan__rooms">
+                <rect class="room" x="10" y="10" width="125" height="120"/><rect class="room" x="135" y="10" width="125" height="120"/><rect class="room" x="260" y="10" width="125" height="120"/><rect class="room" x="385" y="10" width="125" height="120"/>
+                <rect class="room" x="10" y="170" width="125" height="120"/><rect class="room" x="135" y="170" width="125" height="120"/><rect class="room room--b" x="260" y="170" width="125" height="120"/><rect class="room room--g" x="385" y="170" width="125" height="120"/>
+              </g>
+              <g class="plan__nums"><text x="72" y="76">1</text><text x="197" y="76">2</text><text x="322" y="76">3</text><text x="447" y="76">4</text><text x="72" y="236">5</text><text x="197" y="236">6</text><text x="322" y="236">Bride</text><text x="447" y="236">Groom</text></g>
+            </svg>
+            <p class="plan__cap"><b id="planCount">0</b> of 8 rooms &middot; sleeps up to 50 &middot; <i>illustrative layout</i></p>
+          </div>
+          <div class="panel__txt">
+            <h3 class="h3">The cottage and dressing rooms</h3>
+            <p>A cottage with 8 rooms on the estate sleeps up to 50 family and guests, with dedicated rooms for the bride and groom to get ready.</p>
+            <ul class="facts"><li><b data-n="8">0</b>rooms</li><li><b data-n="50">0</b>guests can stay</li><li><b>2</b>dressing rooms</li></ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CELEBRATIONS (expanding panels) ============ -->
+<section class="celebrate sec sec--dark" id="celebrate">
+  <div class="wrap">
+    <div class="sec__head sec__head--row">
+      <div>
+        <p class="eyebrow eyebrow--light"><span class="line"></span>Celebrations</p>
+        <h2 class="h2 split">From the first ritual <em>to the last dance.</em></h2>
+      </div>
+      <p class="lead reveal">Hover or tap an occasion to open it.</p>
+    </div>
+    <div class="acc" id="acc">
+      <article class="acc__p is-open"><img data-img="ww-mandap" alt="Floral mandap set for a wedding"><div class="acc__in"><span class="acc__n">01</span><h3>Weddings</h3><p>Ceremony, varmala and dinner for up to 1,000 seated guests.</p><a href="#visit" data-go="#visit" data-occ="Wedding">Check a date &rarr;</a></div><span class="acc__v">Weddings</span></article>
+      <article class="acc__p"><img data-img="ww-red-stage" alt="Reception stage with red backdrop"><div class="acc__in"><span class="acc__n">02</span><h3>Receptions</h3><p>An evening under the lights, with a stage on the water.</p><a href="#visit" data-go="#visit" data-occ="Reception">Check a date &rarr;</a></div><span class="acc__v">Receptions</span></article>
+      <article class="acc__p"><img data-img="ww-marigold" alt="Marigold decor for a daytime function"><div class="acc__in"><span class="acc__n">03</span><h3>Mehendi and Haldi</h3><p>Bright daytime functions in the garden and halls.</p><a href="#visit" data-go="#visit" data-occ="Mehendi or Haldi">Check a date &rarr;</a></div><span class="acc__v">Mehendi and Haldi</span></article>
+      <article class="acc__p"><img data-img="ww-flower-curtain" alt="Curtain of hanging flowers"><div class="acc__in"><span class="acc__n">04</span><h3>Engagements</h3><p>Intimate gatherings from 50 guests upwards.</p><a href="#visit" data-go="#visit" data-occ="Engagement">Check a date &rarr;</a></div><span class="acc__v">Engagements</span></article>
+      <article class="acc__p"><img data-img="wm-stage-colour" alt="Hall set with a stage and seating"><div class="acc__in"><span class="acc__n">05</span><h3>Corporate events</h3><p>Conferences, offsites and annual days, with parking for 120 cars.</p><a href="#visit" data-go="#visit" data-occ="Corporate event">Check a date &rarr;</a></div><span class="acc__v">Corporate events</span></article>
+      <article class="acc__p"><img data-img="ww-purple-path" alt="Lit pathway for an evening event"><div class="acc__in"><span class="acc__n">06</span><h3>Launches and recitals</h3><p>Product launches and music evenings in an open-air setting.</p><a href="#visit" data-go="#visit" data-occ="Product launch or recital">Check a date &rarr;</a></div><span class="acc__v">Launches and recitals</span></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAKEN CARE OF: 3D ring ============ -->
+<section class="care" id="care">
+  <div class="care__pin">
+    <div class="wrap care__grid">
+      <div class="care__copy">
+        <p class="eyebrow"><span class="line"></span>Taken care of</p>
+        <h2 class="h2 h2--sm">One team, <em>from the first call.</em></h2>
+        <p class="lead">An in-house team of event managers looks after decor, music and food, so your family can simply be guests at their own celebration.</p>
+        <p class="care__now"><b id="careNo">01</b><span>/ 06</span><em id="careName">In-house decor</em></p>
+      </div>
+      <div class="ring" id="ring">
+        <div class="ring__rot" id="ringRot">
+          <div class="face"><div class="ico" data-ico="decor"></div><b>In-house decor</b><span>Stage, mandap, florals and lighting designed with you.</span></div>
+          <div class="face"><div class="ico" data-ico="food"></div><b>Catering</b><span>An in-house kitchen built for 1,000 guests, veg and non-veg menus.</span></div>
+          <div class="face"><div class="ico" data-ico="music"></div><b>Music and DJ</b><span>Sound and DJ arranged in-house for the sangeet and reception.</span></div>
+          <div class="face"><div class="ico" data-ico="car"></div><b>Parking on site</b><span>Space for 120 cars and 100 two-wheelers inside the estate.</span></div>
+          <div class="face"><div class="ico" data-ico="home"></div><b>Stay on the estate</b><span>An 8-room cottage for up to 50 guests, with dressing rooms.</span></div>
+          <div class="face"><div class="ico" data-ico="elder"></div><b>Easy for elders</b><span>Facilities for older guests and those with limited mobility.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section class="gallery" id="gallery">
+  <div class="gallery__pin">
+    <div class="wrap gallery__head">
+      <p class="eyebrow eyebrow--light"><span class="line"></span>Gallery</p>
+      <h2 class="h2 split">Celebrations <em>we have hosted.</em></h2>
+    </div>
+    <div class="gallery__track" id="galTrack">
+      <figure class="g g--w"><img data-img="wm-dining-gold" alt="Hall set for dinner under warm lights"></figure>
+      <figure class="g g--t"><img data-img="wm-frames" alt="Floral frame decor"></figure>
+      <figure class="g g--w"><img data-img="ww-tree-lights" alt="Trees lit with fairy lights at night"></figure>
+      <figure class="g g--w"><img data-img="ww-mandap" alt="Pink and floral mandap"></figure>
+      <figure class="g g--s"><img data-img="ww-rose-pool" alt="Water pool filled with rose petals and floating candles"></figure>
+      <figure class="g g--w"><img data-img="wm-night-lights" alt="Hanging lights at night"></figure>
+      <figure class="g g--w"><img data-img="ww-marigold" alt="Marigold entrance decor"></figure>
+      <figure class="g g--s"><img data-img="ww-chandelier" alt="Chandelier with draped fabric"></figure>
+      <figure class="g g--w"><img data-img="wm-stage-colour" alt="Colourful stage backdrop in the hall"></figure>
+      <figure class="g g--w"><img data-img="ww-purple-path" alt="Lit pathway for an evening event"></figure>
+    </div>
+    <p class="gallery__hint">Tap any photo to view it larger</p>
+  </div>
+</section>
+
+<!-- ============ VISIT: invitation ============ -->
+<section class="visit" id="visit">
+  <div class="wrap visit__grid">
+    <form class="invite reveal" id="enquiry" novalidate>
+      <svg class="invite__corner c1" viewBox="0 0 80 80" aria-hidden="true"><path d="M4 76V30C4 14 14 4 30 4h46M14 76V34c0-12 8-20 20-20h42M30 30c6-6 14-6 20 0-6 6-14 6-20 0Z"/></svg>
+      <svg class="invite__corner c2" viewBox="0 0 80 80" aria-hidden="true"><path d="M4 76V30C4 14 14 4 30 4h46M14 76V34c0-12 8-20 20-20h42M30 30c6-6 14-6 20 0-6 6-14 6-20 0Z"/></svg>
+      <svg class="invite__corner c3" viewBox="0 0 80 80" aria-hidden="true"><path d="M4 76V30C4 14 14 4 30 4h46M14 76V34c0-12 8-20 20-20h42M30 30c6-6 14-6 20 0-6 6-14 6-20 0Z"/></svg>
+      <svg class="invite__corner c4" viewBox="0 0 80 80" aria-hidden="true"><path d="M4 76V30C4 14 14 4 30 4h46M14 76V34c0-12 8-20 20-20h42M30 30c6-6 14-6 20 0-6 6-14 6-20 0Z"/></svg>
+      <div class="invite__mono" aria-hidden="true">BF</div>
+      <p class="invite__k">Check your date</p>
+      <h2 class="invite__h">Request the pleasure <em>of your celebration</em></h2>
+      <p class="invite__line">We,
+        <label class="ib"><span class="sr">Your name</span><input name="name" autocomplete="name" placeholder="your name" required></label>,
+        would like to celebrate our
+        <label class="ib"><span class="sr">Occasion</span><select name="occasion" id="occasion"><option>Wedding</option><option>Reception</option><option>Mehendi or Haldi</option><option>Engagement</option><option>Corporate event</option><option>Product launch or recital</option><option>Other celebration</option></select></label>
+        at Balan Farm on
+        <label class="ib"><span class="sr">Event date</span><input name="date" type="date" required></label>
+        with
+        <label class="ib"><span class="sr">Guests</span><select name="guests"><option>under 200</option><option>200 to 500</option><option selected>500 to 800</option><option>800 to 1,200</option></select></label>
+        guests. Please reach us on
+        <label class="ib"><span class="sr">Phone</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="phone number" required></label>.
+      </p>
+      <button class="seal" type="submit"><span>Send on WhatsApp</span></button>
+      <p class="invite__note" id="formNote">Opens WhatsApp with your details filled in.</p>
+    </form>
+    <aside class="visit__side reveal">
+      <p class="eyebrow"><span class="line"></span>Visit us</p>
+      <dl class="visit__dl">
+        <div><dt>Call</dt><dd><a href="tel:+919000000000">090000 00000</a></dd></div>
+        <div><dt>WhatsApp</dt><dd><a href="https://wa.me/919000000000" target="_blank" rel="noopener">Message us</a></dd></div>
+        <div><dt>Address</dt><dd>99/4, Nataraja Layout, 5th Main, behind Brigade Millennium, Kothnur Main Road, JP Nagar 7th Phase, Bengaluru 560078</dd></div>
+      </dl>
+      <div class="map"><iframe title="Map to Balan Farm Convention Centre" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Balan%20Farm%20Convention%20Center%2C%20JP%20Nagar%207th%20Phase%2C%20Bengaluru&z=15&output=embed"></iframe></div>
+    </aside>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <p class="foot__word" aria-hidden="true"><span>BALAN</span><span>FARM</span></p>
+  <div class="wrap foot__top">
+    <div>
+      <p class="foot__k">Balan Farm Convention Centre</p>
+      <p class="foot__p">99/4, Nataraja Layout, 5th Main, Kothnur Main Road, JP Nagar 7th Phase, Bengaluru 560078</p>
+    </div>
+    <div class="foot__links">
+      <a href="#estate" data-go="#estate">The estate</a><a href="#walk" data-go="#walk">Walk through</a><a href="#spaces" data-go="#spaces">Spaces</a><a href="#gallery" data-go="#gallery">Gallery</a><a href="#visit" data-go="#visit">Visit</a>
+    </div>
+    <div class="foot__c"><a href="tel:+919000000000">090000 00000</a><a href="https://wa.me/919000000000" target="_blank" rel="noopener">WhatsApp</a></div>
+  </div>
+  <div class="wrap foot__base"><span>&copy; 2026 Balan Farm Convention Centre</span><span>Bengaluru</span></div>
+</footer>
+
+<button class="totop" id="totop" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+<div class="lb" id="lb" hidden><button class="lb__x" aria-label="Close">&times;</button><img alt=""></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="images.js?v=2"></script>
+<script src="script.js?v=2"></script>
+<script type="module" src="intro3d.js?v=1"></script>
+<script type="module" src="estate3d.js?v=2"></script>
+</body>
+</html>
