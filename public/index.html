@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.pexels.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=4">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EventVenue","name":"Balan Farm Convention Centre","address":{"@type":"PostalAddress","streetAddress":"99/4, Nataraja Layout, 5th Main, Kothnur Main Road, JP Nagar 7th Phase","addressLocality":"Bengaluru","postalCode":"560078","addressCountry":"IN"},"maximumAttendeeCapacity":1200}</script>
 </head>
 <body class="is-loading">
@@ -30,7 +30,7 @@
 </div>
 
 <!-- ============ PAGE VEIL (menu travel) ============ -->
-<div class="veil" id="veil" aria-hidden="true"><span></span><span></span></div>
+<div class="veil" id="veil" aria-hidden="true"></div>
 
 <!-- ============ NAV ============ -->
 <header class="nav" id="nav">
@@ -44,7 +44,6 @@
     <a href="#spaces" data-go="#spaces">Spaces</a>
     <a href="#celebrate" data-go="#celebrate">Celebrations</a>
     <a href="#gallery" data-go="#gallery">Gallery</a>
-    <a href="#visit" data-go="#visit">Visit</a>
   </nav>
   <a class="btn btn--gold nav__cta" href="#visit" data-go="#visit">Check your date</a>
   <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
@@ -55,7 +54,6 @@
   <a href="#spaces" data-go="#spaces">Spaces</a>
   <a href="#celebrate" data-go="#celebrate">Celebrations</a>
   <a href="#gallery" data-go="#gallery">Gallery</a>
-  <a href="#visit" data-go="#visit">Visit</a>
   <a class="btn btn--gold" href="#visit" data-go="#visit">Check your date</a>
 </div>
 
@@ -78,10 +76,6 @@
       <a class="btn btn--gold" href="#visit" data-go="#visit">Check your date</a>
       <a class="btn btn--line btn--light" href="#walk" data-go="#walk">Walk the estate in 3D</a>
     </div>
-  </div>
-  <div class="hero__foot">
-    <div class="hero__count"><b id="slideNo">01</b><span>/ 04</span></div>
-    <div class="hero__bar"><i id="slideBar"></i></div>
   </div>
 </section>
 
@@ -168,10 +162,10 @@
         <p class="eyebrow"><span class="line"></span>Spaces</p>
         <h2 class="h2 h2--sm">Every corner, <em>ready to host.</em></h2>
         <ol class="spaces__list" id="spList">
-          <li class="is-on"><span>01</span>The twin open halls</li>
-          <li><span>02</span>The water garden</li>
-          <li><span>03</span>The lawns at night</li>
-          <li><span>04</span>The cottage</li>
+          <li class="is-on"><button type="button" data-sp="0"><span>01</span>The twin open halls</button></li>
+          <li><button type="button" data-sp="1"><span>02</span>The water garden</button></li>
+          <li><button type="button" data-sp="2"><span>03</span>The lawns at night</button></li>
+          <li><button type="button" data-sp="3"><span>04</span>The cottage</button></li>
         </ol>
         <div class="spaces__prog"><i id="spBar"></i></div>
       </div>
@@ -351,7 +345,7 @@
       <p class="foot__p">99/4, Nataraja Layout, 5th Main, Kothnur Main Road, JP Nagar 7th Phase, Bengaluru 560078</p>
     </div>
     <div class="foot__links">
-      <a href="#estate" data-go="#estate">The estate</a><a href="#walk" data-go="#walk">Walk through</a><a href="#spaces" data-go="#spaces">Spaces</a><a href="#gallery" data-go="#gallery">Gallery</a><a href="#visit" data-go="#visit">Visit</a>
+      <a href="#estate" data-go="#estate">The estate</a><a href="#walk" data-go="#walk">Walk through</a><a href="#spaces" data-go="#spaces">Spaces</a><a href="#gallery" data-go="#gallery">Gallery</a><a class="foot__cta" href="#visit" data-go="#visit">Check your date</a>
     </div>
     <div class="foot__c"><a href="tel:+919000000000">090000 00000</a><a href="https://wa.me/919000000000" target="_blank" rel="noopener">WhatsApp</a></div>
   </div>
@@ -365,8 +359,8 @@
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="images.js?v=2"></script>
-<script src="script.js?v=2"></script>
-<script type="module" src="intro3d.js?v=1"></script>
-<script type="module" src="estate3d.js?v=2"></script>
+<script src="script.js?v=4"></script>
+<script type="module" src="intro3d.js?v=3"></script>
+<script type="module" src="estate3d.js?v=3"></script>
 </body>
 </html>

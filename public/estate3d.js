@@ -376,5 +376,13 @@ function init() {
   frame(performance.now());
 }
 
-if (!canvas || !webgl()) { if (fallback) fallback.hidden = false; }
-else { try { init(); } catch (e) { console.warn(e); if (fallback) fallback.hidden = false; } }
+// Build the estate only after the opening has finished, so the gateway animation gets the whole frame budget.
+function boot() {
+  if (!canvas || !webgl()) { if (fallback) fallback.hidden = false; return; }
+  const go = () => { try { init(); } catch (e) { console.warn(e); if (fallback) fallback.hidden = false; } };
+  ("requestIdleCallback" in window) ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 200);
+}
+if (document.body.classList.contains("is-loading")) {
+  let booted = false; const once = () => { if (!booted) { booted = true; setTimeout(boot, 250); } };
+  window.addEventListener("intro:done", once); window.addEventListener("intro:skip", once); setTimeout(once, 7500);
+} else boot();

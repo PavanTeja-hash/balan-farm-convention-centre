@@ -18,7 +18,8 @@
     el.addEventListener("error", () => { el.classList.add("is-in"); el.style.visibility = "hidden"; }, { once: true });
     el.src = url;
   }
-  $$("img[data-img]").forEach(loadImg);
+  let restLoaded = false;
+  const loadRest = () => { if (restLoaded) return; restLoaded = true; $$("img[data-img]").forEach(loadImg); };
   // HD hero photographs; fall back to the venue's own photo if one fails
   const heroFallback = ["wm-dining-gold", "wm-night-lights", "ww-tree-lights", "wm-arch"];
   $$("[data-hd]").forEach((el, i) => {
@@ -49,30 +50,28 @@
     if (hasGsap) { lenis.on("scroll", ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
     else { const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
   }
-  const navH = () => ($("#nav").offsetHeight || 70) - 1;
+  const navH = () => (innerWidth <= 600 ? 68 : 70) - 1;
   const yOf = (sel) => { if (sel === "#top") return 0; const el = $(sel); return el ? el.getBoundingClientRect().top + window.scrollY - (["#walk", "#spaces", "#care", "#gallery"].includes(sel) ? 0 : navH()) : null; };
 
-  // Travel: close targets glide; far targets pass behind a quick royal veil so the pinned
-  // animations in between never play, then the page glides the last stretch into place.
-  const veil = $$("#veil span");
+  // Travel: nearby targets glide; far ones dissolve through a soft royal fade so the pinned
+  // scenes in between never flash past, then the page eases the last stretch into place.
+  const veil = $("#veil");
   let travelling = false;
   function goTo(sel) {
     const y = yOf(sel); if (y === null || travelling) return;
     const dist = Math.abs(y - window.scrollY);
     if (!lenis) { window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" }); return; }
-    if (dist < window.innerHeight * 1.3 || !hasGsap) {
-      lenis.scrollTo(y, { duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4), force: true });
+    if (dist < window.innerHeight * 1.2 || !hasGsap) {
+      lenis.scrollTo(y, { duration: Math.min(1.6, 0.8 + dist / 3000), easing: (t) => 1 - Math.pow(1 - t, 4), force: true });
       return;
     }
     travelling = true;
     const dir = y > window.scrollY ? 1 : -1;
     gsap.timeline({ onComplete: () => { travelling = false; } })
-      .set(veil, { transformOrigin: "bottom" })
-      .to(veil, { scaleY: 1, duration: 0.42, ease: "power3.in", stagger: 0.06 })
-      .add(() => { lenis.scrollTo(y - dir * 160, { immediate: true, force: true }); ScrollTrigger.update(); })
-      .set(veil, { transformOrigin: "top" })
-      .add(() => lenis.scrollTo(y, { duration: 0.9, easing: (t) => 1 - Math.pow(1 - t, 3), force: true }))
-      .to(veil, { scaleY: 0, duration: 0.55, ease: "power3.out", stagger: 0.06 }, "+=0.05");
+      .to(veil, { opacity: 1, duration: 0.38, ease: "sine.inOut" })
+      .add(() => { lenis.scrollTo(y - dir * Math.min(220, window.innerHeight * 0.25), { immediate: true, force: true }); ScrollTrigger.update(); })
+      .add(() => lenis.scrollTo(y, { duration: 1.0, easing: (t) => 1 - Math.pow(1 - t, 3), force: true }), "+=0.04")
+      .to(veil, { opacity: 0, duration: 0.7, ease: "sine.out" }, "<");
   }
   $$("[data-go]").forEach((a) => a.addEventListener("click", (e) => {
     e.preventDefault(); e.stopPropagation();
@@ -116,6 +115,7 @@
     setTimeout(() => intro.remove(), 1000);
     lenis && lenis.start();
     heroIntro();
+    setTimeout(loadRest, 300);
   }
   window.addEventListener("intro:done", startPage);
   $("#introSkip").addEventListener("click", () => { window.dispatchEvent(new Event("intro:skip")); startPage(); });
@@ -123,30 +123,27 @@
   setTimeout(startPage, 7000); // safety net
 
   /* ---------- hero slideshow ---------- */
-  const slides = $$(".hero__slide"), bar = $("#slideBar"), no = $("#slideNo");
+  const slides = $$(".hero__slide");
   let cur = 0;
   function show(i) {
     slides[cur].classList.remove("is-on");
     cur = (i + slides.length) % slides.length;
     const s = slides[cur]; void s.offsetWidth; s.classList.add("is-on");
-    no.textContent = String(cur + 1).padStart(2, "0");
-    hasGsap && gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 6, ease: "none" });
   }
 
   function heroIntro() {
     if (!hasGsap) return;
-    if (!reduce) { gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 6, ease: "none" }); setInterval(() => { if (!document.hidden) show(cur + 1); }, 6000); }
+    if (!reduce) setInterval(() => { if (!document.hidden) show(cur + 1); }, 6000);
     const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
     tl.from(".hero__h .mask>span", { yPercent: 115, duration: 1.3, stagger: 0.12 }, 0.1)
       .from(".hero .eyebrow", { opacity: 0, y: 16, duration: 0.9 }, 0.25)
       .from(".hero__p", { opacity: 0, y: 24, duration: 1 }, 0.5)
       .from(".hero__cta>*", { opacity: 0, y: 20, duration: 0.9, stagger: 0.1 }, 0.65)
-      .from(".hero__foot", { opacity: 0, duration: 1 }, 0.8)
       .from(".nav>*", { opacity: 0, y: -14, duration: 0.8, stagger: 0.06 }, 0.2);
-    tl.eventCallback("onComplete", () => gsap.set(".nav>*,.hero__cta>*,.hero__foot,.hero__p,.hero .eyebrow,.hero__h .mask>span", { clearProps: "transform,opacity" }));
+    tl.eventCallback("onComplete", () => gsap.set(".nav>*,.hero__cta>*,.hero__p,.hero .eyebrow,.hero__h .mask>span", { clearProps: "transform,opacity" }));
   }
 
-  if (!hasGsap) { $$(".reveal").forEach((e) => { e.style.opacity = 1; e.style.transform = "none"; }); return; }
+  if (!hasGsap) { loadRest(); $$(".reveal").forEach((e) => { e.style.opacity = 1; e.style.transform = "none"; }); return; }
 
   /* ---------- split headings ---------- */
   function split(el) {
@@ -285,7 +282,7 @@
     gsap.fromTo($$(".panel__txt>*", next), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, delay: prev ? 0.45 : 0.15, ease: "power3.out" });
     countUp(next);
   }
-  ScrollTrigger.create({ trigger: ".spaces", start: "top top", end: () => "+=" + window.innerHeight * 3.2, pin: ".spaces__pin", scrub: true, anticipatePin: 1,
+  const spST = ScrollTrigger.create({ trigger: ".spaces", start: "top top", end: () => "+=" + window.innerHeight * 3.2, pin: ".spaces__pin", scrub: true, anticipatePin: 1,
     onEnter: () => spShow(Math.max(0, sp)), onEnterBack: () => spShow(Math.max(0, sp)),
     onUpdate: (st) => {
       const p = st.progress, k = Math.min(3, Math.floor(p * 4));
@@ -295,6 +292,11 @@
       if (k === 3) { const lit = Math.min(8, Math.floor(local * 10)); rooms.forEach((r, i) => r.classList.toggle("is-lit", i < lit)); planCount.textContent = lit; }
     } });
   spShow(0);
+  // tap a space in the list to travel straight to it
+  $$("[data-sp]").forEach((btn) => btn.addEventListener("click", () => {
+    const k = +btn.dataset.sp, y = spST.start + (spST.end - spST.start) * ((k + 0.5) / 4);
+    lenis ? lenis.scrollTo(y, { duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 3), force: true }) : window.scrollTo({ top: y, behavior: "smooth" });
+  }));
 
   /* ---------- celebrations: expanding panels ---------- */
   const acc = $$(".acc__p"); let accI = 0, accHover = false, accTimer = 0;

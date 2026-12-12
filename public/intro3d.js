@@ -6,8 +6,7 @@ const done = () => window.dispatchEvent(new Event("intro:done"));
 const canvas = document.getElementById("introCv");
 const txt = document.querySelector(".intro__txt");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let seen = false;
-try { seen = sessionStorage.getItem("bf_intro") === "1"; sessionStorage.setItem("bf_intro", "1"); } catch (e) {}
+const seen = false; // plays on every page load
 
 function ok() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } }
 
@@ -18,7 +17,7 @@ else { try { run(); } catch (e) { console.warn(e); done(); } }
 function run() {
   const small = innerWidth < 760;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
@@ -26,8 +25,18 @@ function run() {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.7;
-  const camera = new THREE.PerspectiveCamera(small ? 52 : 38, innerWidth / innerHeight, 0.1, 100);
-  camera.position.set(0, 2.4, 13);
+  const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, 0.1, 100);
+  const CY = 4.55; // vertical centre of the gateway (ground to finials)
+  let startDist = 16;
+  function fitCamera() {
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    const vHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const dH = (9.4 / 2) / vHalf * 1.22;                 // whole height plus breathing room
+    const dW = (7.2 / 2) / (vHalf * camera.aspect) * 1.18; // whole width on narrow screens
+    startDist = Math.max(dH, dW);
+  }
+  fitCamera();
+  camera.position.set(0, CY, startDist);
 
   const gold = new THREE.MeshStandardMaterial({ color: "#d4ac5a", metalness: 1, roughness: 0.28 });
   const goldDim = new THREE.MeshStandardMaterial({ color: "#a98033", metalness: 1, roughness: 0.4 });
@@ -93,12 +102,12 @@ function run() {
   });
 
   /* petals and gold dust */
-  const N = small ? 160 : 320;
+  const N = small ? 110 : 200;
   const petalGeo = new THREE.PlaneGeometry(0.16, 0.22); petalGeo.translate(0, 0.08, 0);
   const petalMat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.6 });
   const petals = new THREE.InstancedMesh(petalGeo, petalMat, N); const pd = []; const c = new THREE.Color();
   for (let i = 0; i < N; i++) {
-    pd.push({ x: (Math.random() - 0.5) * 14, y: 7 + Math.random() * 10, z: (Math.random() - 0.5) * 8 + 2, vy: 0.8 + Math.random() * 1.2, r: Math.random() * 6, s: 0.6 + Math.random() * 0.8 });
+    pd.push({ x: (Math.random() - 0.5) * 14, y: 12 + Math.random() * 12, z: (Math.random() - 0.5) * 8 + 2, vy: 0.8 + Math.random() * 1.2, r: Math.random() * 6, s: 0.6 + Math.random() * 0.8 });
     petals.setColorAt(i, c.set(["#f39a1d", "#f7c235", "#c8203f", "#e8741a", "#fff1d6"][i % 5]));
   }
   scene.add(petals);
@@ -106,13 +115,17 @@ function run() {
 
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const T_OPEN = [0.55, 2.1], T_END = 3.3;
-  let t0 = 0, stopped = false, sent = false;
+  let t0 = 0, warm = 0, stopped = false, sent = false;
+  renderer.compile(scene, camera);
+  pmrem.dispose();
   window.addEventListener("intro:skip", () => (stopped = true));
   if (txt) txt.style.transition = "opacity 1s ease, transform 1.2s cubic-bezier(.2,.7,.1,1)";
 
   function frame(now) {
     if (stopped) return;
-    if (!t0) { t0 = now; renderer.compile(scene, camera); }
+    if (warm < 3) { warm++; petals.visible = false; renderer.render(scene, camera); requestAnimationFrame(frame); return; }
+    petals.visible = true;
+    if (!t0) t0 = now;
     const fixedT = +new URLSearchParams(location.search).get("introT");
     const t = fixedT || (now - t0) / 1000;
     const o = ease(Math.min(1, Math.max(0, (t - T_OPEN[0]) / (T_OPEN[1] - T_OPEN[0]))));
@@ -123,25 +136,25 @@ function run() {
     renderer.toneMappingExposure = 1.1 + o * 0.5;
     // camera moves through the gate
     const push = ease(Math.min(1, Math.max(0, (t - 0.3) / (T_END - 0.3))));
-    camera.position.set(Math.sin(t * 0.6) * 0.15, 2.4 + push * 0.6, 13 - push * 11.5);
-    camera.lookAt(0, 3 + push * 0.2, -2);
+    camera.position.set(Math.sin(t * 0.6) * 0.12, CY - push * 1.2, startDist - push * (startDist - 1.2));
+    camera.lookAt(0, CY - push * 1.2, -4);
     jewel.rotation.y = t * 1.4;
     // petals fall once the doors part
     for (let i = 0; i < N; i++) {
       const p = pd[i]; const fall = Math.max(0, t - 0.6) * p.vy;
-      let y = p.y - fall * 1.6; if (y < -1) y += 12;
+      let y = p.y - fall * 1.6; if (y < -1) y += 14;
       dummy.position.set(p.x + Math.sin(t * 1.3 + p.r) * 0.4, y, p.z);
       dummy.rotation.set(t * p.s + p.r, t * 0.7 * p.s, p.r); dummy.scale.setScalar(p.s);
       dummy.updateMatrix(); petals.setMatrixAt(i, dummy.matrix);
     }
     petals.instanceMatrix.needsUpdate = true;
-    if (txt) { if (t > 1.55 && t < 2.95) { txt.style.opacity = 1; txt.style.transform = "none"; } else if (t >= 2.95) { txt.style.opacity = 0; } }
+    if (txt) { if (t > 1.8 && t < 3.0) { txt.style.opacity = 1; txt.style.transform = "none"; } else if (t >= 3.0) { txt.style.opacity = 0; } }
     renderer.render(scene, camera);
     if (fixedT) return;
     if (t > T_END && !sent) { sent = true; done(); }
     if (t < T_END + 1.2) requestAnimationFrame(frame);
     else { renderer.dispose(); }
   }
-  addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+  addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight, false); fitCamera(); });
   requestAnimationFrame(frame);
 }
