@@ -269,17 +269,27 @@
   let sp = -1;
   const countUp = (root) => $$("b[data-n]", root).forEach((b) => { const o = { v: 0 }, to = +b.dataset.n; gsap.to(o, { v: to, duration: 1.6, ease: "power2.out", onUpdate: () => (b.textContent = Math.round(o.v).toLocaleString("en-IN")) }); });
   gsap.set(panels, { autoAlpha: 0 });
-  function spShow(k) {
+  let spTimers = [];
+  function spShow(k, jump) {
     if (k === sp) return;
     const prev = panels[sp], next = panels[k], dir = k > sp ? 1 : -1; sp = k;
     spItems.forEach((li, i) => li.classList.toggle("is-on", i === k));
-    if (prev) { gsap.to(prev, { autoAlpha: 0, y: -40 * dir, duration: 0.6, ease: "power2.in" }); $$(".rv", prev).forEach((r) => r.classList.remove("is-shown")); }
-    gsap.fromTo(next, { autoAlpha: 0, y: 50 * dir }, { autoAlpha: 1, y: 0, duration: 0.9, ease: "power3.out", delay: prev ? 0.25 : 0 });
-    $$(".m", next).forEach((m, i) => {
-      setTimeout(() => m.classList.add("is-shown"), (prev ? 300 : 0) + i * 160);
-      gsap.fromTo(m, { rotation: i % 2 ? 3 : -3, scale: 0.94 }, { rotation: 0, scale: 1, duration: 1.2, delay: (prev ? 0.3 : 0) + i * 0.16, ease: "power3.out" });
+    // stop every running or delayed panel tween so two panels can never show at once
+    spTimers.forEach(clearTimeout); spTimers = [];
+    panels.forEach((p) => { gsap.killTweensOf(p); gsap.killTweensOf($$(".m, .panel__txt>*", p)); });
+    panels.forEach((p) => {
+      if (p === next) return;
+      if (p === prev && !jump) gsap.to(p, { autoAlpha: 0, y: -30 * dir, duration: 0.35, ease: "power2.in" });
+      else gsap.set(p, { autoAlpha: 0, y: 0 });
+      $$(".rv", p).forEach((r) => r.classList.remove("is-shown"));
     });
-    gsap.fromTo($$(".panel__txt>*", next), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.08, delay: prev ? 0.45 : 0.15, ease: "power3.out" });
+    const d = prev && !jump ? 0.3 : 0;
+    gsap.fromTo(next, { autoAlpha: 0, y: jump ? 0 : 40 * dir }, { autoAlpha: 1, y: 0, duration: jump ? 0.5 : 0.8, ease: "power3.out", delay: d });
+    $$(".m", next).forEach((m, i) => {
+      spTimers.push(setTimeout(() => m.classList.add("is-shown"), d * 1000 + i * 140));
+      gsap.fromTo(m, { rotation: i % 2 ? 3 : -3, scale: 0.94 }, { rotation: 0, scale: 1, duration: 1.1, delay: d + i * 0.14, ease: "power3.out" });
+    });
+    gsap.fromTo($$(".panel__txt>*", next), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.07, delay: d + 0.1, ease: "power3.out" });
     countUp(next);
   }
   const spST = ScrollTrigger.create({ trigger: ".spaces", start: "top top", end: () => "+=" + window.innerHeight * 3.2, pin: ".spaces__pin", scrub: true, anticipatePin: 1,
@@ -294,8 +304,10 @@
   spShow(0);
   // tap a space in the list to travel straight to it
   $$("[data-sp]").forEach((btn) => btn.addEventListener("click", () => {
+    // direct jump: switch the panel in place, no passing through the others
     const k = +btn.dataset.sp, y = spST.start + (spST.end - spST.start) * ((k + 0.5) / 4);
-    lenis ? lenis.scrollTo(y, { duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 3), force: true }) : window.scrollTo({ top: y, behavior: "smooth" });
+    spShow(k, true);
+    lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y);
   }));
 
   /* ---------- celebrations: expanding panels ---------- */
