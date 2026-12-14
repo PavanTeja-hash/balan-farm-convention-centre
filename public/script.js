@@ -5,7 +5,7 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const hasGsap = !!window.gsap;
-  if (hasGsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+  if (hasGsap && window.ScrollTrigger) { gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true }); }
   const IMG = window.IMG || {};
 
   /* ---------- photographs ---------- */
@@ -18,17 +18,31 @@
     el.addEventListener("error", () => { el.classList.add("is-in"); el.style.visibility = "hidden"; }, { once: true });
     el.src = url;
   }
+  // Venue photos load as they approach the screen (not all at once, not after a fixed delay).
+  const lazyImgs = $$("img[data-img]");
+  const loadOne = (el) => { if (el.dataset.loading) return; el.dataset.loading = "1"; loadImg(el); };
+  const near = "IntersectionObserver" in window
+    ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { loadOne(e.target); near.unobserve(e.target); } }), { rootMargin: "120% 120%" })
+    : null;
   let restLoaded = false;
-  const loadRest = () => { if (restLoaded) return; restLoaded = true; $$("img[data-img]").forEach(loadImg); };
-  // HD hero photographs; fall back to the venue's own photo if one fails
+  const loadRest = () => {
+    if (restLoaded) return; restLoaded = true;
+    lazyImgs.forEach((el) => (near ? near.observe(el) : loadOne(el)));
+    setTimeout(() => lazyImgs.forEach(loadOne), 5000); // safety net for anything the observer missed
+  };
+  // HD hero photographs; the first slide loads at once, the rest after the opening.
   const heroFallback = ["wm-dining-gold", "wm-night-lights", "ww-tree-lights", "wm-arch"];
-  $$("[data-hd]").forEach((el, i) => {
+  const heroEls = $$("[data-hd]");
+  const loadHero = (el, i) => {
     const set = (u) => { el.style.backgroundImage = `url("${u}")`; el.classList.add("is-in"); };
     const im = new Image(); im.referrerPolicy = "no-referrer";
     im.onload = () => set(im.src);
     im.onerror = () => { const f = IMG[heroFallback[i]]; if (f) set(f); };
     im.src = IMG[el.dataset.hd];
-  });
+  };
+  let heroRest = false;
+  const loadHeroRest = () => { if (heroRest) return; heroRest = true; heroEls.forEach((el, i) => i && loadHero(el, i)); };
+  if (heroEls[0]) loadHero(heroEls[0], 0);
 
   /* ---------- image reveal: curtain + shine, and pointer tilt ---------- */
   $$(".m").forEach((f) => { f.classList.add("rv"); const s = document.createElement("i"); s.className = "shine"; f.appendChild(s); });
@@ -50,7 +64,7 @@
     if (hasGsap) { lenis.on("scroll", ScrollTrigger.update); gsap.ticker.add((t) => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); }
     else { const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
   }
-  const navH = () => (innerWidth <= 600 ? 68 : 70) - 1;
+  const navH = () => (innerWidth <= 600 ? 68 : 70); // matches the solid nav height at each width
   const yOf = (sel) => { if (sel === "#top") return 0; const el = $(sel); return el ? el.getBoundingClientRect().top + window.scrollY - (["#walk", "#spaces", "#care", "#gallery"].includes(sel) ? 0 : navH()) : null; };
 
   // Travel: nearby targets glide; far ones dissolve through a soft royal fade so the pinned
@@ -86,6 +100,7 @@
     const y = window.scrollY;
     nav.classList.toggle("is-solid", y > 40);
     totop.classList.toggle("is-on", y > window.innerHeight * 0.9);
+    const vis = $("#visit"), mb = $("#mbar"); if (mb) { const vr = vis.getBoundingClientRect(); mb.classList.toggle("is-on", y > window.innerHeight * 0.9 && vr.top > window.innerHeight * 0.6); }
   }
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
   totop.addEventListener("click", () => goTo("#top"));
@@ -115,7 +130,9 @@
     setTimeout(() => intro.remove(), 1000);
     lenis && lenis.start();
     heroIntro();
+    loadHeroRest();
     setTimeout(loadRest, 300);
+    setTimeout(() => hasGsap && ScrollTrigger.refresh(), 1100); // page height is final once the gate is gone
   }
   window.addEventListener("intro:done", startPage);
   $("#introSkip").addEventListener("click", () => { window.dispatchEvent(new Event("intro:skip")); startPage(); });
@@ -126,9 +143,11 @@
   const slides = $$(".hero__slide");
   let cur = 0;
   function show(i) {
-    slides[cur].classList.remove("is-on");
+    // the outgoing slide keeps its zoom while it fades, so it does not snap
+    const prev = slides[cur]; prev.classList.remove("is-on"); prev.classList.add("is-out");
+    setTimeout(() => prev.classList.remove("is-out"), 1700);
     cur = (i + slides.length) % slides.length;
-    const s = slides[cur]; void s.offsetWidth; s.classList.add("is-on");
+    const s = slides[cur]; s.classList.remove("is-out"); void s.offsetWidth; s.classList.add("is-on");
   }
 
   function heroIntro() {
@@ -242,7 +261,8 @@
     const i = +s.dataset.i;
     s.addEventListener("mouseenter", () => finePointer && openInfo(i));
     s.addEventListener("mouseleave", () => finePointer && closeInfo(350));
-    s.addEventListener("click", (e) => { e.stopPropagation(); openI === i && info.classList.contains("is-on") ? closeInfo() : openInfo(i); });
+    // with a mouse, hover already opens the card, so a click opens it too; on touch a second tap closes it
+    s.addEventListener("click", (e) => { e.stopPropagation(); if (!finePointer && openI === i && info.classList.contains("is-on")) closeInfo(); else openInfo(i); });
   });
   info.addEventListener("mouseenter", () => clearTimeout(hideT));
   info.addEventListener("mouseleave", () => finePointer && closeInfo(250));
@@ -270,10 +290,26 @@
   const countUp = (root) => $$("b[data-n]", root).forEach((b) => { const o = { v: 0 }, to = +b.dataset.n; gsap.to(o, { v: to, duration: 1.6, ease: "power2.out", onUpdate: () => (b.textContent = Math.round(o.v).toLocaleString("en-IN")) }); });
   gsap.set(panels, { autoAlpha: 0 });
   let spTimers = [];
+  // open the curtain only once the picture is decoded (waits at most 1.2s, then reveals anyway)
+  function revealWhenReady(m) {
+    const im = $("img", m);
+    if (!im) { m.classList.add("is-shown"); return; }
+    if (!im.dataset.loading) loadOne(im); // this picture is needed now, so start it
+    const ready = im.complete && im.naturalWidth > 0 ? Promise.resolve() : new Promise((res) => { im.addEventListener("load", res, { once: true }); im.addEventListener("error", res, { once: true }); });
+    Promise.race([ready, new Promise((res) => setTimeout(res, 1200))])
+      .then(() => (im.complete && im.naturalWidth > 0 && im.decode ? im.decode().catch(() => {}) : null))
+      .then(() => m.classList.add("is-shown"));
+  }
   function spShow(k, jump) {
     if (k === sp) return;
     const prev = panels[sp], next = panels[k], dir = k > sp ? 1 : -1; sp = k;
     spItems.forEach((li, i) => li.classList.toggle("is-on", i === k));
+    // on phones the pill row scrolls sideways: bring the active pill into view (no page scroll)
+    const list = $("#spList"), pill = spItems[k];
+    if (list && pill && list.scrollWidth > list.clientWidth + 1) {
+      const lr = list.getBoundingClientRect(), pr = pill.getBoundingClientRect();
+      list.scrollTo({ left: list.scrollLeft + (pr.left - lr.left) - (lr.width - pr.width) / 2, behavior: reduce ? "auto" : "smooth" });
+    }
     // stop every running or delayed panel tween so two panels can never show at once
     spTimers.forEach(clearTimeout); spTimers = [];
     panels.forEach((p) => { gsap.killTweensOf(p); gsap.killTweensOf($$(".m, .panel__txt>*", p)); });
@@ -286,7 +322,7 @@
     const d = prev && !jump ? 0.3 : 0;
     gsap.fromTo(next, { autoAlpha: 0, y: jump ? 0 : 40 * dir }, { autoAlpha: 1, y: 0, duration: jump ? 0.5 : 0.8, ease: "power3.out", delay: d });
     $$(".m", next).forEach((m, i) => {
-      spTimers.push(setTimeout(() => m.classList.add("is-shown"), d * 1000 + i * 140));
+      spTimers.push(setTimeout(() => revealWhenReady(m), d * 1000 + i * 140));
       gsap.fromTo(m, { rotation: i % 2 ? 3 : -3, scale: 0.94 }, { rotation: 0, scale: 1, duration: 1.1, delay: d + i * 0.14, ease: "power3.out" });
     });
     gsap.fromTo($$(".panel__txt>*", next), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.07, delay: d + 0.1, ease: "power3.out" });
@@ -309,6 +345,17 @@
     spShow(k, true);
     lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : window.scrollTo(0, y);
   }));
+
+  /* ---------- a day at Balan Farm: rail draws, moments rise ---------- */
+  const dayList = $("#dayList");
+  if (dayList) {
+    gsap.to("#dayFill", { scaleY: 1, ease: "none", scrollTrigger: { trigger: dayList, start: "top 65%", end: "bottom 65%", scrub: 0.6 } });
+    $$(".day__i", dayList).forEach((it) => ScrollTrigger.create({ trigger: it, start: "top 72%", once: true, onEnter: () => {
+      it.classList.add("is-on");
+      revealWhenReady($(".m", it));
+      gsap.to($(".day__t", it), { opacity: 1, y: 0, duration: 1, delay: 0.25, ease: "power3.out" });
+    } }));
+  }
 
   /* ---------- celebrations: expanding panels ---------- */
   const acc = $$(".acc__p"); let accI = 0, accHover = false, accTimer = 0;
@@ -354,8 +401,7 @@
       const a = st.progress * (faces.length - 1) * (360 / faces.length);
       ringRot.style.transform = `translateZ(-${ringRot.dataset.r}px) rotateX(-6deg) rotateY(${-a}deg)`;
       const i = Math.round(st.progress * (faces.length - 1));
-      faces.forEach((f, k) => (f.style.filter = k === i ? "none" : "brightness(.6) saturate(.7)"));
-      if (i !== careI) { careI = i; careNo.textContent = String(i + 1).padStart(2, "0"); gsap.fromTo(careName, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, onStart: () => (careName.textContent = $("b", faces[i]).textContent) }); }
+      if (i !== careI) { careI = i; faces.forEach((f, k) => (f.style.filter = k === i ? "none" : "brightness(.6) saturate(.7)")); careNo.textContent = String(i + 1).padStart(2, "0"); gsap.fromTo(careName, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, onStart: () => (careName.textContent = $("b", faces[i]).textContent) }); }
     } });
   ringRot.style.transform = `translateZ(-${ringRot.dataset.r}px) rotateX(-6deg)`;
 
@@ -364,17 +410,37 @@
   const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + Math.max(28, (window.innerWidth - 1240) / 2));
   gsap.to(track, { x: () => -dist(), ease: "none", scrollTrigger: { trigger: ".gallery", start: "top top", end: () => "+=" + dist(), pin: ".gallery__pin", scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 } });
   const lb = $("#lb"), lbImg = $("#lb img");
+  const gImgs = $$(".g img"); let lbI = 0, lbSwiped = false, lbX = 0;
   function closeLb() { if (!lb.hidden) { lb.hidden = true; lenis && lenis.start(); } }
-  $$(".g").forEach((g) => g.addEventListener("click", () => {
-    const im = $("img", g); if (!im || !im.src) return;
-    lbImg.referrerPolicy = "no-referrer"; lbImg.src = im.src; lbImg.alt = im.alt; lb.hidden = false; lenis && lenis.stop();
-    gsap.fromTo(lbImg, { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: "power3.out" });
+  function lbShow(i) {
+    lbI = (i + gImgs.length) % gImgs.length; const im = gImgs[lbI];
+    lbImg.referrerPolicy = "no-referrer"; lbImg.src = im.currentSrc || im.src; lbImg.alt = im.alt;
+    gsap.fromTo(lbImg, { scale: 0.96, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power3.out" });
+  }
+  $$(".g").forEach((g, gi) => g.addEventListener("click", () => {
+    const im = gImgs[gi]; if (!im || !im.src) return;
+    lb.hidden = false; lenis && lenis.stop(); lbShow(gi);
   }));
-  lb.addEventListener("click", (e) => { if (e.target === lb || e.target.classList.contains("lb__x")) closeLb(); });
+  lb.addEventListener("click", (e) => {
+    if (lbSwiped) { lbSwiped = false; return; }
+    if (e.target === lb || e.target.classList.contains("lb__x")) closeLb();
+  });
+  // swipe left or right to move through the gallery
+  lb.addEventListener("pointerdown", (e) => { lbX = e.clientX; lbSwiped = false; });
+  lb.addEventListener("pointerup", (e) => {
+    const dx = e.clientX - lbX;
+    if (!lb.hidden && Math.abs(dx) > 50) { lbSwiped = true; lbShow(lbI + (dx < 0 ? 1 : -1)); }
+  });
+  window.addEventListener("keydown", (e) => {
+    if (lb.hidden) return;
+    if (e.key === "ArrowRight") lbShow(lbI + 1); else if (e.key === "ArrowLeft") lbShow(lbI - 1);
+  });
 
   /* ---------- invitation enquiry ---------- */
   const form = $("#enquiry"), note = $("#formNote");
-  const today = new Date(); today.setHours(0, 0, 0, 0); form.date.min = today.toISOString().slice(0, 10);
+  // local calendar date (toISOString is UTC and would allow yesterday in India)
+  const today = new Date(); const pad = (n) => String(n).padStart(2, "0");
+  form.date.min = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
   gsap.from(".invite__corner", { scale: 0, opacity: 0, duration: 1, stagger: 0.1, ease: "back.out(2)", scrollTrigger: { trigger: ".invite", start: "top 80%", once: true }, clearProps: "opacity" });
   form.addEventListener("submit", (e) => {
     e.preventDefault(); let ok = true;

@@ -2,7 +2,9 @@
 window.IMG = (function () {
   const WM = "https://image.wedmegood.com/resized/1000X/uploads/member/63956/";
   const WW = "https://cdn0.weddingwire.in/vendor/3507/original/1280/jpg/";
-  const PX = (id) => "https://images.pexels.com/photos/" + id + "/pexels-photo-" + id + ".jpeg?auto=compress&cs=tinysrgb&w=2400";
+  // phones get a 1280px version of the hero photographs; desktop keeps 2400px
+  const HD_W = window.innerWidth <= 760 ? 1280 : 2400;
+  const PX = (id) => "https://images.pexels.com/photos/" + id + "/pexels-photo-" + id + ".jpeg?auto=compress&cs=tinysrgb&w=" + HD_W;
   return {
     /* HD stock photographs for the hero (Pexels, free to use) until the venue shares HD originals */
     "hd-water-mandap":  PX(33485971),

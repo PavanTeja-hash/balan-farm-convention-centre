@@ -93,7 +93,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero{position:relative;height:100svh;min-height:640px;color:var(--ivory);overflow:hidden;background:var(--royal)}
 .hero__slides,.hero__slide{position:absolute;inset:0}
 .hero__slide{background-size:cover;background-position:center;opacity:0;transition:opacity 1.6s ease}
-.hero__slide.is-on.is-in{opacity:1;animation:kb 9s linear both}
+.hero__slide.is-on.is-in{opacity:1}
+/* the zoom keeps running while a slide fades out (is-out), so the change never snaps */
+.hero__slide.is-in.is-on,.hero__slide.is-in.is-out{animation:kb 9s linear both}
 @keyframes kb{from{transform:scale(1.12)}to{transform:scale(1.02)}}
 .hero__shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(28,4,9,.86) 0%,rgba(28,4,9,.5) 48%,rgba(28,4,9,.12) 100%),linear-gradient(0deg,rgba(28,4,9,.78) 0%,transparent 42%),linear-gradient(180deg,rgba(28,4,9,.55) 0%,transparent 24%)}
 .hero__in{position:relative;z-index:2;width:var(--wrap);margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;padding-top:60px}
@@ -121,17 +123,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .rv::before{left:0}.rv::after{right:0;background:var(--wine)}
 .rv.is-shown::before{transform:translateX(-101%)}
 .rv.is-shown::after{transform:translateX(101%)}
-.rv img{transform:scale(1.18);transition:transform 1.6s var(--ease),opacity .6s ease}
+.rv img{transform:scale(1.18)}
 .rv.is-shown img{transform:scale(1.02)}
 .rv .shine{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,240,205,.35) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;transition:background-position 1.2s var(--ease)}
 .rv:hover .shine{background-position:-50% 0}
-img[data-img]{opacity:0;transition:opacity .8s ease}
+/* one transition rule for venue photos: fade in once decoded, and ease the curtain zoom (no snap) */
+img[data-img]{opacity:0;transition:opacity .8s ease,transform 1.6s var(--ease)}
 img[data-img].is-in{opacity:1}
 
 /* ---------- estate ---------- */
 .estate__grid{display:grid;grid-template-columns:1fr 1.08fr;gap:clamp(36px,6vw,90px);align-items:center}
 .deck{position:relative;outline:0}
-.deck__stage{position:relative;height:clamp(340px,34vw,470px);perspective:1400px;touch-action:pan-y;cursor:grab}
+.deck__stage{position:relative;height:clamp(340px,34vw,470px);perspective:1400px;touch-action:pan-y;cursor:grab;overflow-x:clip}
 .deck__stage:active{cursor:grabbing}
 .deck__card{position:absolute;inset:0;margin:0;border:8px solid var(--paper);box-shadow:0 30px 60px -28px rgba(42,7,16,.55);background:var(--sand);transform-origin:50% 120%;will-change:transform;overflow:hidden}
 .deck__card img{width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
@@ -159,6 +162,8 @@ img[data-img].is-in{opacity:1}
 .walk__head{position:absolute;z-index:4;top:104px;left:0;right:0;width:var(--wrap);margin:0 auto;color:var(--ivory);pointer-events:none}
 .walk__hint{margin:0;max-width:38ch;font-size:14px;color:rgba(247,239,225,.8)}
 .walk__hint b{color:var(--gold2);font-weight:600}
+.walk__hint .tch{display:none}
+@media (hover:none){.walk__hint .hov{display:none}.walk__hint .tch{display:inline}}
 .walk__time{position:absolute;z-index:4;top:104px;right:max(28px,calc((100% - 1240px)/2));display:flex;align-items:center;gap:12px;color:var(--ivory);font:500 26px/1 var(--disp)}
 .walk__time i{width:10px;height:10px;border-radius:50%;background:var(--gold2);box-shadow:0 0 18px var(--gold2)}
 .spots{position:absolute;inset:0;z-index:5;pointer-events:none}
@@ -354,7 +359,7 @@ img[data-img].is-in{opacity:1}
   .spaces__list li{flex:none;border:0;padding:4px 0;font-size:16px}
   .spaces__list{gap:8px;overflow-x:auto;scrollbar-width:none}
   .spaces__list::-webkit-scrollbar{display:none}
-  .spaces__list li{font-size:14px;padding:6px 10px!important;border:1px solid var(--line)!important;border-radius:20px}
+  .spaces__list li{font-size:14px;border:1px solid var(--line)!important;border-radius:20px}
   .spaces__list li span{display:none}
   .spaces__list li.is-on{background:var(--royal);color:var(--gold2);border-color:var(--royal)!important}
   .spaces__list li.is-on{padding-left:0}
@@ -419,4 +424,67 @@ img[data-img].is-in{opacity:1}
 }
 @media (prefers-reduced-motion:reduce){
   .hero__slide.is-on,.band__row,.ico{animation:none}
+}
+
+/* ---------- touch and phone fixes ---------- */
+/* solid nav height matches the scroll offset used by the nav links (68px on phones) */
+@media (max-width:600px){ .nav.is-solid{height:68px} }
+/* tap targets: at least 40px high (the visible text stays the same size) */
+.brand{min-height:44px}
+.nav__links a{display:inline-flex;align-items:center;min-height:40px}
+.link{min-height:44px}
+.acc__in a{display:inline-flex;align-items:center;min-height:44px}
+.foot__links a,.foot__c a{display:inline-flex;align-items:center;min-height:40px}
+.spot span{padding:14px 14px}
+.visit__dl a{display:inline-flex;align-items:center;min-height:40px}
+.ib input,.ib select{min-height:44px}
+.intro__skip{display:flex;align-items:center;min-height:44px;padding:0 10px}
+.spaces__list button{min-height:44px;align-items:center}
+@media (max-width:900px){
+  .spaces__list li{min-height:40px;display:flex;align-items:center}
+  .spaces__list li.is-on{padding:0 14px!important}
+  .spaces__list li:not(.is-on){padding:0 12px!important}
+}
+/* safe areas: notch, rounded corners and home indicator on phones in landscape */
+.nav{padding-left:max(clamp(18px,3vw,40px),env(safe-area-inset-left));padding-right:max(clamp(18px,3vw,40px),env(safe-area-inset-right))}
+.drawer{padding-left:max(32px,env(safe-area-inset-left));padding-right:max(32px,env(safe-area-inset-right))}
+.totop{right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom))}
+.intro__skip{right:max(26px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom))}
+.lb{padding-left:max(40px,env(safe-area-inset-left));padding-right:max(40px,env(safe-area-inset-right))}
+.lb__x{right:max(22px,env(safe-area-inset-right))}
+@media (max-width:600px){
+  .totop{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
+}
+
+/* ---------- a day at Balan Farm: timeline ---------- */
+.day{background:var(--paper)}
+.day__list{position:relative;list-style:none;margin:clamp(30px,4vw,56px) 0 0;padding:0;display:grid;gap:clamp(40px,6vw,90px)}
+.day__rail{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line);transform:translateX(-.5px)}
+.day__rail i{position:absolute;inset:0;background:linear-gradient(180deg,var(--gold2),var(--gold3));transform-origin:top;transform:scaleY(0)}
+.day__i{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,7vw,110px);align-items:center}
+.day__i::before{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border:1px solid var(--gold);background:var(--paper);transform:rotate(45deg);transition:background .5s var(--ease)}
+.day__i.is-on::before{background:var(--gold)}
+.day .day__m{position:relative;inset:auto;width:100%;margin:0;aspect-ratio:4/3;box-shadow:0 30px 60px -30px rgba(42,7,16,.45)}
+.day__m img{width:100%;height:100%;object-fit:cover}
+.day__i:nth-child(odd) .day__m{order:2}
+.day__i:nth-child(odd) .day__t{text-align:right}
+.day__when{display:block;margin-bottom:12px;font:600 11.5px/1 var(--cap);letter-spacing:.3em;text-transform:uppercase;color:var(--gold3)}
+.day__t .h3{margin:0 0 12px;font:500 clamp(28px,3vw,42px)/1.1 var(--disp);color:var(--royal)}
+.day__t p{margin:0;max-width:34ch;color:var(--mute);line-height:1.7}
+.day__i:nth-child(odd) .day__t p{margin-left:auto}
+.day__t{opacity:0;transform:translateY(30px)}
+@media (max-width:760px){
+  .day__rail{left:7px}
+  .day__i{grid-template-columns:1fr;gap:18px;padding-left:34px}
+  .day__i::before{left:7px;top:0;margin-top:2px}
+  .day__i:nth-child(odd) .day__m{order:0}
+  .day__i:nth-child(odd) .day__t{text-align:left}
+  .day__i:nth-child(odd) .day__t p{margin-left:0}
+}
+
+/* ---------- phone: sticky enquiry pill ---------- */
+.mbar{display:none}
+@media (max-width:760px){
+  .mbar{display:flex;position:fixed;left:16px;right:74px;bottom:max(16px,env(safe-area-inset-bottom));z-index:60;height:46px;align-items:center;justify-content:center;border-radius:23px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--royal);font:600 12.5px/1 var(--cap);letter-spacing:.16em;text-transform:uppercase;box-shadow:0 14px 30px -12px rgba(42,7,16,.55);transform:translateY(140%);transition:transform .5s var(--ease)}
+  .mbar.is-on{transform:none}
 }

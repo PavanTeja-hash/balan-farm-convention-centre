@@ -6,10 +6,16 @@ import { RoomEnvironment } from "./vendor/RoomEnvironment.js";
 const canvas = document.getElementById("estate3d");
 const fallback = document.getElementById("walkFallback");
 const small = matchMedia("(max-width: 760px)").matches;
-const lowPower = small || (navigator.hardwareConcurrency || 8) <= 4;
+const coarse = matchMedia("(pointer: coarse)").matches;
+const lowPower = small || coarse || (navigator.hardwareConcurrency || 8) <= 4;
 const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-function webgl() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } }
+function webgl() {
+  try {
+    const c = document.createElement("canvas"); const gl = c.getContext("webgl2") || c.getContext("webgl");
+    if (!gl) return false; const ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); return true;
+  } catch (e) { return false; }
+}
 
 /* ---------- small canvas textures ---------- */
 function tex(w, h, draw, repeat, srgb = true) {
@@ -349,9 +355,9 @@ function init() {
     spotEls.forEach((el, i) => {
       tmpV.copy(anchors[i]).project(camera);
       const vis = tmpV.z < 1 && Math.abs(tmpV.x) < 1.1 && Math.abs(tmpV.y) < 1.1;
-      el.style.left = ((tmpV.x * 0.5 + 0.5) * w).toFixed(1) + "px";
-      el.style.top = ((-tmpV.y * 0.5 + 0.5) * h).toFixed(1) + "px";
-      el.style.display = vis ? "" : "none";
+      // position with the translate property (the button's own transform handles its show/hide scale)
+      el.style.translate = ((tmpV.x * 0.5 + 0.5) * w).toFixed(1) + "px " + ((-tmpV.y * 0.5 + 0.5) * h).toFixed(1) + "px";
+      const want = vis ? "" : "none"; if (el.style.display !== want) el.style.display = want;
     });
 
     if (pending && mouseIn) {
@@ -380,7 +386,12 @@ function init() {
 function boot() {
   if (!canvas || !webgl()) { if (fallback) fallback.hidden = false; return; }
   const go = () => { try { init(); } catch (e) { console.warn(e); if (fallback) fallback.hidden = false; } };
-  ("requestIdleCallback" in window) ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 200);
+  const idle = () => ("requestIdleCallback" in window) ? requestIdleCallback(go, { timeout: 1500 }) : setTimeout(go, 200);
+  // Build the estate only when the walk section is close to the screen, so the first sections keep the frame budget.
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); idle(); } }, { rootMargin: "150% 0px" });
+    io.observe(canvas);
+  } else idle();
 }
 if (document.body.classList.contains("is-loading")) {
   let booted = false; const once = () => { if (!booted) { booted = true; setTimeout(boot, 250); } };

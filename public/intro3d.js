@@ -8,7 +8,13 @@ const txt = document.querySelector(".intro__txt");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const seen = false; // plays on every page load
 
-function ok() { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } }
+// Probe WebGL support without leaving a live context behind.
+function ok() {
+  try {
+    const c = document.createElement("canvas"); const gl = c.getContext("webgl2") || c.getContext("webgl");
+    if (!gl) return false; const ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); return true;
+  } catch (e) { return false; }
+}
 
 if (!canvas || reduce || !ok()) { setTimeout(done, reduce ? 300 : 900); }
 else if (seen) { if (txt) txt.style.cssText = "opacity:1;transform:none;transition:opacity .4s"; setTimeout(done, 700); }
@@ -16,7 +22,7 @@ else { try { run(); } catch (e) { console.warn(e); done(); } }
 
 function run() {
   const small = innerWidth < 760;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !small, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -58,7 +64,8 @@ function run() {
   const arch = new THREE.Mesh(new THREE.TorusGeometry(W / 2 + 0.55, 0.32, 24, 80, Math.PI), gold); arch.position.set(0, H - W / 2 + 0.3, 0); gate.add(arch);
   const arch2 = new THREE.Mesh(new THREE.TorusGeometry(W / 2 + 0.95, 0.12, 16, 80, Math.PI), goldDim); arch2.position.copy(arch.position); gate.add(arch2);
   // jewel at the crown
-  const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.34), new THREE.MeshPhysicalMaterial({ color: "#c2183a", roughness: 0.05, metalness: 0.1, transmission: 0.3, clearcoat: 1 }));
+  // no transmission here: it forces an extra render pass every frame on phones
+  const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.34), new THREE.MeshPhysicalMaterial({ color: "#c2183a", roughness: 0.05, metalness: 0.1, clearcoat: 1 }));
   jewel.position.set(0, H - W / 2 + 0.3 + W / 2 + 0.55, 0.3); gate.add(jewel);
 
   /* light behind the doors */
@@ -118,11 +125,23 @@ function run() {
   let t0 = 0, warm = 0, stopped = false, sent = false;
   renderer.compile(scene, camera);
   pmrem.dispose();
-  window.addEventListener("intro:skip", () => (stopped = true));
+  let disposed = false;
+  // Free the GPU: geometries, materials, textures, the renderer and its WebGL context.
+  function dispose() {
+    if (disposed) return; disposed = true;
+    removeEventListener("resize", onResize);
+    scene.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+      mats.forEach((m) => { for (const k in m) { const v = m[k]; if (v && v.isTexture) v.dispose(); } m.dispose(); });
+    });
+    glowT.dispose(); pmrem.dispose(); renderer.dispose(); renderer.forceContextLoss();
+  }
+  window.addEventListener("intro:skip", () => { stopped = true; dispose(); });
   if (txt) txt.style.transition = "opacity 1s ease, transform 1.2s cubic-bezier(.2,.7,.1,1)";
 
   function frame(now) {
-    if (stopped) return;
+    if (stopped || disposed) return;
     if (warm < 3) { warm++; petals.visible = false; renderer.render(scene, camera); requestAnimationFrame(frame); return; }
     petals.visible = true;
     if (!t0) t0 = now;
@@ -153,8 +172,9 @@ function run() {
     if (fixedT) return;
     if (t > T_END && !sent) { sent = true; done(); }
     if (t < T_END + 1.2) requestAnimationFrame(frame);
-    else { renderer.dispose(); }
+    else dispose();
   }
-  addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight, false); fitCamera(); });
+  const onResize = () => { if (!disposed) { renderer.setSize(innerWidth, innerHeight, false); fitCamera(); } };
+  addEventListener("resize", onResize);
   requestAnimationFrame(frame);
 }
