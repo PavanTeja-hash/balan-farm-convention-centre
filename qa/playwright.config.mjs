@@ -5,16 +5,14 @@ const CHROME_ARGS = ['--ignore-gpu-blocklist', '--use-angle=d3d11'];
 const chromium = (dev) => ({ ...dev, defaultBrowserType: 'chromium', launchOptions: { args: CHROME_ARGS } });
 const landscape = (dev) => ({ ...dev, viewport: { width: dev.viewport.height, height: dev.viewport.width }, isMobile: true, hasTouch: true });
 
-// Every profile the brief asks for. `headed` is on so the GPU path is real.
+// The eight device profiles from the brief. Headless only (no visible browser windows).
 const PROFILES = {
-  'iphone13': devices['iPhone 13'],
   'iphone-se': devices['iPhone SE'],
+  'iphone-14': devices['iPhone 14'],
   'pixel7': chromium(devices['Pixel 7']),
-  'galaxy-s9': chromium(devices['Galaxy S9+']),
   'ipad-mini-p': devices['iPad Mini'],
   'ipad-mini-l': landscape(devices['iPad Mini']),
   'ipad-pro11-p': devices['iPad Pro 11'],
-  'ipad-pro11-l': landscape(devices['iPad Pro 11']),
   'laptop-1366': chromium({ viewport: { width: 1366, height: 768 } }),
   'desktop-1920': chromium({ viewport: { width: 1920, height: 1080 } }),
 };
@@ -38,7 +36,7 @@ export default defineConfig({
   },
   use: {
     baseURL: 'http://localhost:8820/',
-    headless: false,
+    headless: true,
     trace: 'off',
     screenshot: 'off',
     video: process.env.VIDEO ? 'on' : 'off',
@@ -46,6 +44,6 @@ export default defineConfig({
   },
   projects: only.map((name) => ({
     name,
-    use: { ...PROFILES[name], headless: false, baseURL: 'http://localhost:8820/' },
+    use: { ...PROFILES[name], headless: true, baseURL: 'http://localhost:8820/' },
   })),
 });

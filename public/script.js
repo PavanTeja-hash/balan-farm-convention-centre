@@ -65,7 +65,14 @@
     else { const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
   }
   const navH = () => (innerWidth <= 600 ? 68 : 70); // matches the solid nav height at each width
-  const yOf = (sel) => { if (sel === "#top") return 0; const el = $(sel); return el ? el.getBoundingClientRect().top + window.scrollY - (["#walk", "#spaces", "#care", "#gallery"].includes(sel) ? 0 : navH()) : null; };
+  // Pinned scenes move while pinned, so their live rect is wrong once the pin engages; ask ScrollTrigger for the pin start instead.
+  const yOf = (sel) => {
+    if (sel === "#top") return 0;
+    const el = $(sel); if (!el) return null;
+    const pinned = hasGsap && window.ScrollTrigger && ScrollTrigger.getAll().find((st) => st.pin && st.trigger === el);
+    if (pinned) return pinned.start;
+    return el.getBoundingClientRect().top + window.scrollY - (["#walk", "#spaces", "#care", "#gallery"].includes(sel) ? 0 : navH());
+  };
 
   // Travel: nearby targets glide; far ones dissolve through a soft royal fade so the pinned
   // scenes in between never flash past, then the page eases the last stretch into place.
