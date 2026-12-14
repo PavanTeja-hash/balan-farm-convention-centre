@@ -488,3 +488,16 @@ img[data-img].is-in{opacity:1}
   .mbar{display:flex;position:fixed;left:16px;right:74px;bottom:max(16px,env(safe-area-inset-bottom));z-index:60;height:46px;align-items:center;justify-content:center;border-radius:23px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--royal);font:600 12.5px/1 var(--cap);letter-spacing:.16em;text-transform:uppercase;box-shadow:0 14px 30px -12px rgba(42,7,16,.55);transform:translateY(140%);transition:transform .5s var(--ease)}
   .mbar.is-on{transform:none}
 }
+
+/* ---------- film: vertical reels from the venue ---------- */
+.reels{--pad:max(28px,calc((100vw - 1240px)/2));display:flex;gap:clamp(14px,1.6vw,24px);padding:clamp(20px,3vw,40px) var(--pad) 10px;scroll-padding-inline:var(--pad);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.reels::-webkit-scrollbar{display:none}
+.reel{flex:0 0 calc((min(1240px,100vw - 56px) - 4 * clamp(14px,1.6vw,24px)) / 5);margin:0;scroll-snap-align:start;cursor:pointer;outline:none}
+.reel video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:4px;background:var(--royal2);border:1px solid var(--lineL);box-shadow:0 40px 70px -40px rgba(0,0,0,.8);transition:transform .7s var(--ease),filter .7s var(--ease);filter:saturate(.85) brightness(.85)}
+.reel.is-play video,.reel:hover video,.reel:focus-visible video{filter:none}
+.reel:hover video{transform:translateY(-8px)}
+.reel figcaption{display:flex;gap:12px;align-items:baseline;margin-top:16px;font:500 clamp(19px,1.5vw,23px)/1.2 var(--disp);color:var(--ivory)}
+.reel figcaption span{font:600 11px/1 var(--cap);letter-spacing:.2em;color:var(--gold2)}
+.reels{opacity:0;transform:translateY(40px)}
+@media (max-width:1000px){.reel{flex-basis:clamp(200px,34vw,280px)}}
+@media (max-width:760px){.reel{flex-basis:62vw}.reels{--pad:18px}.film .sec__head--row{display:block}.film .lead{margin-top:6px}}

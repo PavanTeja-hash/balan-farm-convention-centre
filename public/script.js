@@ -162,7 +162,7 @@
     tl.eventCallback("onComplete", () => gsap.set(".nav>*,.hero__cta>*,.hero__p,.hero .eyebrow,.hero__h .mask>span", { clearProps: "transform,opacity" }));
   }
 
-  if (!hasGsap) { loadRest(); $$(".reveal").forEach((e) => { e.style.opacity = 1; e.style.transform = "none"; }); return; }
+  if (!hasGsap) { loadRest(); $$(".reveal, .reels, .day__t").forEach((e) => { e.style.opacity = 1; e.style.transform = "none"; }); return; }
 
   /* ---------- split headings ---------- */
   function split(el) {
@@ -355,6 +355,28 @@
       revealWhenReady($(".m", it));
       gsap.to($(".day__t", it), { opacity: 1, y: 0, duration: 1, delay: 0.25, ease: "power3.out" });
     } }));
+  }
+
+  /* ---------- film: reels play only while on screen ---------- */
+  const reels = $$(".reel");
+  if (reels.length) {
+    gsap.to(".reels", { opacity: 1, y: 0, duration: 1.1, ease: "power3.out", scrollTrigger: { trigger: "#reels", start: "top 88%", once: true } });
+    const play = (r, on) => {
+      const v = $("video", r);
+      if (on) { if (!v.src) v.src = v.dataset.src; v.play().then(() => r.classList.add("is-play")).catch(() => {}); }
+      else { v.pause(); r.classList.remove("is-play"); }
+    };
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => play(e.target, e.isIntersecting && e.intersectionRatio > 0.55)), { threshold: [0, 0.55, 1] });
+      reels.forEach((r) => io.observe(r));
+    }
+    // tap or Enter: full screen with sound-free playback
+    reels.forEach((r) => {
+      const open = () => { const v = $("video", r); if (!v.src) v.src = v.dataset.src; v.play().catch(() => {});
+        (v.requestFullscreen || v.webkitEnterFullscreen || v.webkitRequestFullscreen || (() => {})).call(v); };
+      r.addEventListener("click", open);
+      r.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
+    });
   }
 
   /* ---------- celebrations: expanding panels ---------- */
