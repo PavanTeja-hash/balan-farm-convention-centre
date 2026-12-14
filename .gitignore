@@ -3,3 +3,6 @@ qa/node_modules/
 qa/artifacts/
 test-results/
 playwright-report/
+
+raw-videos/
+node_modules/
